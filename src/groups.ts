@@ -1,6 +1,5 @@
 export const groups = [
   'https://www.facebook.com/groups/1616944449827799/',
-  'https://www.facebook.com/groups/444953959942117/',
   'https://www.facebook.com/groups/2502491413119476/',
   'https://www.facebook.com/groups/2389958094460673/',
   'https://www.facebook.com/groups/1084619932071746/',
