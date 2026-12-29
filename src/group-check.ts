@@ -1,7 +1,7 @@
 
 import { Page } from 'playwright';
 
-const MY_FACEBOOK_ID = '100001386906811';
+const MY_FACEBOOK_ID = '61594192461963';
 
 export async function hasPendingPost(page: Page): Promise<boolean> {
   const pendingText = 'Очікує схвалення адміністратора';
