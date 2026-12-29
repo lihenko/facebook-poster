@@ -832,3 +832,75 @@ export async function publishPost(
     return false;
   }
 }
+
+export async function attachPostVideo(
+  page: Page,
+  videoPath: string
+): Promise<boolean> {
+  console.log('');
+  console.log('========================================');
+  console.log('VIDEO UPLOAD');
+  console.log('========================================');
+
+  console.log(`Video path: ${videoPath}`);
+
+  if (!videoPath.toLowerCase().endsWith('.mp4')) {
+    console.log('❌ Only MP4 videos are supported.');
+    return false;
+  }
+
+  const button = page.locator(
+    '[role="button"][aria-label="Світлина/відео"]'
+  );
+
+  const count = await button.count();
+  let visibleButton = null;
+
+  for (let i = 0; i < count; i++) {
+    const element = button.nth(i);
+
+    if (await element.isVisible()) {
+      visibleButton = element;
+      break;
+    }
+  }
+
+  if (!visibleButton) {
+    console.log('❌ Photo/video button not found.');
+    return false;
+  }
+
+  try {
+    const fileChooserPromise = page.waitForEvent('filechooser', {
+      timeout: 10_000,
+    });
+
+    await visibleButton.click();
+
+    const fileChooser = await fileChooserPromise;
+
+    await fileChooser.setFiles(videoPath);
+
+    console.log('✅ Video file assigned.');
+  } catch (error) {
+    console.error('❌ Video upload failed:', error);
+    return false;
+  }
+
+  console.log('Waiting for Facebook video preview...');
+
+  try {
+    await page.locator('[role="dialog"] video').first().waitFor({
+      state: 'visible',
+      timeout: 60_000,
+    });
+
+    console.log('✅ Video preview detected.');
+    return true;
+  } catch {
+    console.log('❌ Video preview was not detected.');
+    console.log('Facebook may use a different preview element.');
+
+    return false;
+  }
+}
